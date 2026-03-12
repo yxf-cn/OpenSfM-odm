@@ -5,7 +5,6 @@ from typing import Any, Dict, Iterator
 
 import numpy as np
 import pytest
-
 from opensfm import commands, dataset, feature_loader, geo, pairs_selection
 from opensfm.dataset_base import DataSetBase
 from opensfm.test import data_generation
@@ -27,8 +26,7 @@ def clear_cache() -> Iterator[None]:
 
 
 @pytest.fixture(scope="module", autouse=True)
-# pyre-fixme[2]: switch from tmpdir to tmp_path
-def lund_path(tmpdir_factory) -> str:
+def lund_path(tmpdir_factory: Any) -> str:
     """
     Precompute exif and features to avoid doing
     it for every test which is time consuming.

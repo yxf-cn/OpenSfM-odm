@@ -9,7 +9,6 @@ import exifread
 import numpy as np
 import xmltodict as x2d
 from opensfm import pygeometry
-
 from opensfm.dataset_base import DataSetBase
 from opensfm.geo import ecef_from_lla
 from opensfm.sensors import camera_calibration, sensor_data
@@ -530,7 +529,7 @@ class EXIF:
                     )
                 )
 
-            if np.all(ypr) is not None:
+            if not any(v is None for v in ypr):
                 ypr = np.radians(ypr)
 
                 # Convert YPR --> OPK

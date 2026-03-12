@@ -235,7 +235,7 @@ def translation_from_matrix(matrix: NDArray) -> NDArray:
     True
 
     """
-    return numpy.array(matrix, copy=False)[:3, 3].copy()
+    return numpy.asarray(matrix)[:3, 3].copy()
 
 
 def reflection_matrix(point: NDArray, normal: NDArray) -> NDArray:
@@ -278,7 +278,7 @@ def reflection_from_matrix(
     True
 
     """
-    M = numpy.array(matrix, dtype=numpy.float64, copy=False)
+    M = numpy.asarray(matrix, dtype=numpy.float64)
     # normal: unit eigenvector corresponding to eigenvalue -1
     w, V = numpy.linalg.eig(M[:3, :3])
     i = numpy.where(abs(numpy.real(w) + 1.0) < 1e-8)[0]
@@ -342,7 +342,7 @@ def rotation_matrix(
     M[:3, :3] = R
     if point is not None:
         # rotation not around origin
-        point = numpy.array(point[:3], dtype=numpy.float64, copy=False)
+        point = numpy.asarray(point[:3], dtype=numpy.float64)
         M[:3, 3] = point - numpy.dot(R, point)
     return M
 
@@ -362,7 +362,7 @@ def rotation_from_matrix(
     True
 
     """
-    R = numpy.array(matrix, dtype=numpy.float64, copy=False)
+    R = numpy.asarray(matrix, dtype=numpy.float64)
     R33 = R[:3, :3]
     # direction: unit eigenvector of R33 corresponding to eigenvalue of 1
     w, W = numpy.linalg.eig(R33.T)
@@ -448,7 +448,7 @@ def scale_from_matrix(
     True
 
     """
-    M = numpy.array(matrix, dtype=numpy.float64, copy=False)
+    M = numpy.asarray(matrix, dtype=numpy.float64)
     M33 = M[:3, :3]
     factor = numpy.trace(M33) - 2.0
     try:
@@ -513,11 +513,11 @@ def projection_matrix(
 
     """
     M = numpy.identity(4)
-    point = numpy.array(point[:3], dtype=numpy.float64, copy=False)
+    point = numpy.asarray(point[:3], dtype=numpy.float64)
     normal = unit_vector(normal[:3])
     if perspective is not None:
         # perspective projection
-        perspective = numpy.array(perspective[:3], dtype=numpy.float64, copy=False)
+        perspective = numpy.asarray(perspective[:3], dtype=numpy.float64)
         M[0, 0] = M[1, 1] = M[2, 2] = numpy.dot(perspective - point, normal)
         M[:3, :3] -= numpy.outer(perspective, normal)
         if pseudo:
@@ -530,7 +530,7 @@ def projection_matrix(
         M[3, 3] = numpy.dot(perspective, normal)
     elif direction is not None:
         # parallel projection
-        direction = numpy.array(direction[:3], dtype=numpy.float64, copy=False)
+        direction = numpy.asarray(direction[:3], dtype=numpy.float64)
         scale = numpy.dot(direction, normal)
         M[:3, :3] -= numpy.outer(direction, normal) / scale
         M[:3, 3] = direction * (numpy.dot(point, normal) / scale)
@@ -575,7 +575,7 @@ def projection_from_matrix(
     True
 
     """
-    M = numpy.array(matrix, dtype=numpy.float64, copy=False)
+    M = numpy.asarray(matrix, dtype=numpy.float64)
     M33 = M[:3, :3]
     w, V = numpy.linalg.eig(M)
     i = numpy.where(abs(numpy.real(w) - 1.0) < 1e-8)[0]
@@ -732,7 +732,7 @@ def shear_from_matrix(
     True
 
     """
-    M = numpy.array(matrix, dtype=numpy.float64, copy=False)
+    M = numpy.asarray(matrix, dtype=numpy.float64)
     M33 = M[:3, :3]
     # normal: cross independent eigenvectors corresponding to the eigenvalue 1
     w, V = numpy.linalg.eig(M33)
@@ -1103,8 +1103,8 @@ def superimposition_matrix(
     True
 
     """
-    v0 = numpy.array(v0, dtype=numpy.float64, copy=False)[:3]
-    v1 = numpy.array(v1, dtype=numpy.float64, copy=False)[:3]
+    v0 = numpy.asarray(v0, dtype=numpy.float64)[:3]
+    v1 = numpy.asarray(v1, dtype=numpy.float64)[:3]
     return affine_matrix_from_points(v0, v1, shear=False, scale=scale, usesvd=usesvd)
 
 
@@ -1134,16 +1134,14 @@ def euler_matrix(ai: float, aj: float, ak: float, axes: str = "sxyz") -> NDArray
         _TUPLE2AXES[axes]  # validation
         firstaxis, parity, repetition, frame = axes
 
-    i = firstaxis
-    # pyre-fixme[6]: For 1st argument expected `int` but got `Union[int, str]`.
-    j = _NEXT_AXIS[i + parity]
-    # pyre-fixme[58]: `-` is not supported for operand types `Union[int, str]` and
-    #  `Union[int, str]`.
-    k = _NEXT_AXIS[i - parity + 1]
+    i = int(firstaxis)
+    parity_int = int(parity)
+    j = _NEXT_AXIS[i + parity_int]
+    k = _NEXT_AXIS[i - parity_int + 1]
 
     if frame:
         ai, ak = ak, ai
-    if parity:
+    if parity_int:
         ai, aj, ak = -ai, -aj, -ak
 
     si, sj, sk = math.sin(ai), math.sin(aj), math.sin(ak)
@@ -1203,14 +1201,12 @@ def euler_from_matrix(
         _TUPLE2AXES[axes]  # validation
         firstaxis, parity, repetition, frame = axes
 
-    i = firstaxis
-    # pyre-fixme[6]: For 1st argument expected `int` but got `Union[int, str]`.
-    j = _NEXT_AXIS[i + parity]
-    # pyre-fixme[58]: `-` is not supported for operand types `Union[int, str]` and
-    #  `Union[int, str]`.
-    k = _NEXT_AXIS[i - parity + 1]
+    i = int(firstaxis)
+    parity_int = int(parity)
+    j = _NEXT_AXIS[i + parity_int]
+    k = _NEXT_AXIS[i - parity_int + 1]
 
-    M = numpy.array(matrix, dtype=numpy.float64, copy=False)[:3, :3]
+    M = numpy.asarray(matrix, dtype=numpy.float64)[:3, :3]
     if repetition:
         # pyre-fixme[6]: For 1st argument expected `Union[ndarray[Any, dtype[Any]],
         #  tuple[ndarray[Any, dtype[Any]], ...]]` but got `Tuple[Union[int, str],
@@ -1265,7 +1261,7 @@ def euler_from_matrix(
             ay = math.atan2(-M[k, i], cy)
             az = 0.0
 
-    if parity:
+    if parity_int:
         ax, ay, az = -ax, -ay, -az
     if frame:
         ax, az = az, ax
@@ -1305,19 +1301,15 @@ def quaternion_from_euler(
         _TUPLE2AXES[axes]  # validation
         firstaxis, parity, repetition, frame = axes
 
-    # pyre-fixme[58]: `+` is not supported for operand types `Union[int, str]` and
-    #  `int`.
-    i = firstaxis + 1
-    # pyre-fixme[58]: `+` is not supported for operand types `int` and `Union[int,
-    #  str]`.
-    j = _NEXT_AXIS[i + parity - 1] + 1
-    # pyre-fixme[58]: `-` is not supported for operand types `int` and `Union[int,
-    #  str]`.
-    k = _NEXT_AXIS[i - parity] + 1
+    firstaxis_int = int(firstaxis)
+    parity_int = int(parity)
+    i = firstaxis_int + 1
+    j = _NEXT_AXIS[i + parity_int - 1] + 1
+    k = _NEXT_AXIS[i - parity_int] + 1
 
     if frame:
         ai, ak = ak, ai
-    if parity:
+    if parity_int:
         aj = -aj
 
     ai /= 2.0
@@ -1429,7 +1421,7 @@ def quaternion_from_matrix(matrix: NDArray, isprecise: bool = False) -> NDArray:
     True
 
     """
-    M = numpy.array(matrix, dtype=numpy.float64, copy=False)[:4, :4]
+    M = numpy.asarray(matrix, dtype=numpy.float64)[:4, :4]
     if isprecise:
         q = numpy.empty((4,))
         t = numpy.trace(M)
@@ -1755,7 +1747,7 @@ def unit_vector(
             return data
     else:
         if out is not data:
-            out[:] = numpy.array(data, copy=False)
+            out[:] = numpy.asarray(data)
         data = out
     length = numpy.atleast_1d(numpy.sum(data * data, axis))
     numpy.sqrt(length, length)
@@ -1827,8 +1819,8 @@ def angle_between_vectors(
     True
 
     """
-    v0 = numpy.array(v0, dtype=numpy.float64, copy=False)
-    v1 = numpy.array(v1, dtype=numpy.float64, copy=False)
+    v0 = numpy.asarray(v0, dtype=numpy.float64)
+    v1 = numpy.asarray(v1, dtype=numpy.float64)
     dot = numpy.sum(v0 * v1, axis=axis)
     dot /= vector_norm(v0, axis=axis) * vector_norm(v1, axis=axis)
     dot = numpy.clip(dot, -1.0, 1.0)
@@ -1927,7 +1919,6 @@ def _import_module(
 
 if __name__ == "__main__":
     import doctest
-    import random  # used in doctests
 
     numpy.set_printoptions(suppress=True, precision=5)
     doctest.testmod()

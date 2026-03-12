@@ -128,7 +128,7 @@ class DataSet(DataSetBase):
             mask = self.io_handler.imread(mask_path, grayscale=True)
             if mask is None:
                 raise IOError(
-                    "Unable to load mask for image {} " "from file {}".format(
+                    "Unable to load mask for image {} from file {}".format(
                         image, mask_path
                     )
                 )
@@ -347,9 +347,15 @@ class DataSet(DataSetBase):
         # as 'pickle.load' is RCE-prone. Will raise on any class other
         # than the numpy ones we allow.
         class MatchingUnpickler(pickle.Unpickler):
+            # Handle both numpy <2.0 (np.core) and numpy >=2.0 (np._core)
+            _multiarray = (
+                np.core.multiarray if hasattr(np, "core") else np._core.multiarray
+            )
             modules_map = {
-                "numpy.core.multiarray._reconstruct": np.core.multiarray,
-                "numpy.core.multiarray.scalar": np.core.multiarray,
+                "numpy.core.multiarray._reconstruct": _multiarray,
+                "numpy.core.multiarray.scalar": _multiarray,
+                "numpy._core.multiarray._reconstruct": _multiarray,
+                "numpy._core.multiarray.scalar": _multiarray,
                 "numpy.ndarray": np,
                 "numpy.dtype": np,
             }

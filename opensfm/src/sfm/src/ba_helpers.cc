@@ -255,6 +255,7 @@ py::tuple BAHelpers::BundleLocal(
       config["loss_function_threshold"].cast<double>());
   ba.SetInternalParametersPriorSD(
       config["exif_focal_sd"].cast<double>(),
+      config["aspect_ratio_sd"].cast<double>(),
       config["principal_point_sd"].cast<double>(),
       config["radial_distortion_k1_sd"].cast<double>(),
       config["radial_distortion_k2_sd"].cast<double>(),
@@ -491,8 +492,9 @@ py::dict BAHelpers::BundleShotPoses(
       auto& shot = map.GetShot(shot_id);
       shot_cameras[shot_id] = shot.GetCamera()->id;
       shot_rig_cameras[shot_id] = shot_n_rig_camera.second->id;
-
-      const auto is_fixed = shot_ids.find(shot_id) != shot_ids.end();
+      // If the shot_id is in the shot_ids we aim to optimize this shot, so
+      // don't fix it
+      const auto is_fixed = shot_ids.find(shot_id) == shot_ids.end();
       if (!is_fixed) {
         if (config["bundle_use_gps"].cast<bool>()) {
           const auto pos = shot.GetShotMeasurements().gps_position_;
@@ -536,6 +538,7 @@ py::dict BAHelpers::BundleShotPoses(
       config["loss_function_threshold"].cast<double>());
   ba.SetInternalParametersPriorSD(
       config["exif_focal_sd"].cast<double>(),
+      config["aspect_ratio_sd"].cast<double>(),
       config["principal_point_sd"].cast<double>(),
       config["radial_distortion_k1_sd"].cast<double>(),
       config["radial_distortion_k2_sd"].cast<double>(),
@@ -728,6 +731,7 @@ py::dict BAHelpers::Bundle(
       config["loss_function_threshold"].cast<double>());
   ba.SetInternalParametersPriorSD(
       config["exif_focal_sd"].cast<double>(),
+      config["aspect_ratio_sd"].cast<double>(),
       config["principal_point_sd"].cast<double>(),
       config["radial_distortion_k1_sd"].cast<double>(),
       config["radial_distortion_k2_sd"].cast<double>(),
